@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>디스크 환자 활동 전략</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: #f7f4f0;
+    color: #2c2c2c;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .header .tag {
+    display: inline-block;
+    background: #4a7c59;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: #777;
+    line-height: 1.6;
+  }
+
+  .question-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #4a7c59;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .questions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .q-btn {
+    background: white;
+    border: 2px solid #e0dbd4;
+    border-radius: 14px;
+    padding: 18px 22px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #333;
+    line-height: 1.5;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .q-btn:hover {
+    border-color: #4a7c59;
+    background: #f0f7f2;
+  }
+
+  .q-btn.active {
+    border-color: #4a7c59;
+    background: #f0f7f2;
+    box-shadow: 0 2px 12px rgba(74, 124, 89, 0.15);
+  }
+
+  .q-num {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #e0dbd4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    transition: all 0.2s;
+  }
+
+  .q-btn.active .q-num {
+    background: #4a7c59;
+    color: white;
+  }
+
+  .answer-box {
+    display: none;
+    background: white;
+    border-radius: 16px;
+    padding: 28px 26px;
+    margin-bottom: 36px;
+    border-left: 4px solid #4a7c59;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    animation: fadeIn 0.3s ease;
+  }
+
+  .answer-box.show {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .answer-box h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #4a7c59;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .answer-box .strategy {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #333;
+    white-space: pre-line;
+  }
+
+  .answer-box .goal {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: #f0f7f2;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #3a6147;
+    line-height: 1.7;
+    font-weight: 500;
+  }
+
+  .video-section {
+    display: none;
+    margin-top: 8px;
+  }
+
+  .video-section.show {
+    display: block;
+  }
+
+  .video-section h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .video-section h3::before {
+    content: '▶';
+    color: #4a7c59;
+    font-size: 12px;
+  }
+
+  .video-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    cursor: pointer;
+    display: block;
+  }
+
+  .video-wrap img {
+    width: 100%;
+    display: block;
+  }
+
+  .video-play {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px; height: 64px;
+    background: rgba(0,0,0,0.7);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-play::after {
+    content: '';
+    border-left: 24px solid white;
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+    margin-left: 5px;
+  }
+
+  .footer-note {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="tag">무료 자료</div>
+    <h1>디스크 환자 활동 전략</h1>
+    <p>현재 나의 활동량에 해당하는 항목을 선택하세요.<br>맞춤 전략을 바로 확인할 수 있습니다.</p>
+  </div>
+
+  <div class="question-label">📌 현재 나의 활동량은?</div>
+
+  <div class="questions">
+    <button class="q-btn" onclick="showAnswer(1)">
+      <span class="q-num">1</span>
+      <span>현재 활동량이 걷기 10분 미만이에요</span>
+    </button>
+    <button class="q-btn" onclick="showAnswer(2)">
+      <span class="q-num">2</span>
+      <span>슬로우조깅 10분 미만 or 걷기 20분 미만이에요</span>
+    </button>
+    <button class="q-btn" onclick="showAnswer(3)">
+      <span class="q-num">3</span>
+      <span>슬로우조깅 15분 이상 할 수 있어요</span>
+    </button>
+  </div>
+
+  <div id="answer1" class="answer-box">
+    <h3>전략 1 — 안전한 걷기량 확보하기</h3>
+    <div class="strategy">① 걷기를 꾸준히 진행하며 <strong>3일마다 1~2분씩 증진</strong>해보며 테스트하기
+
+② 또는 현재 확보된 걷기량의 <strong>70% 감량</strong>하여 걷기 7분, 하루 2~3회로 나누어 진행</div>
+    <div class="goal">🎯 이 전략들로 <strong>통증이 악화되지 않는 걷기 최대 20분</strong>까지 확보하는 것이 목표입니다.</div>
+  </div>
+
+  <div id="answer2" class="answer-box">
+    <h3>전략 2 — 슬로우조깅 + 걷기 병행하기</h3>
+    <div class="strategy">① 슬로우조깅을 선행하면서 걷기에서의 변화를 추적 관찰하기
+
+② 슬로우조깅과 걷기 모두 편해짐을 느끼는 구간이 있는지 확인
+
+③ 동시에 <strong>3일마다 슬로우조깅 1~3분씩 증진</strong>하고, 걷기량은 점진적으로 축소하기</div>
+    <div class="goal">🎯 슬로우조깅이 걷기보다 몸에 더 잘 맞을 수 있습니다. 두 가지를 병행하며 몸의 반응을 관찰하세요.</div>
+  </div>
+
+  <div id="answer3" class="answer-box">
+    <h3>전략 3 — 슬로우조깅 안전 구간 유지하기</h3>
+    <div class="strategy">① 슬로우조깅은 <strong>최대 25~30분</strong>으로 안전장치를 만들고, 절대 넘기지 않기
+
+② 슬로우조깅은 많이 한다고 회복이 빨라지는 것이 아닙니다.<br><strong>나에게 적정할수록</strong> 빠른 회복을 기대할 수 있습니다.</div>
+    <div class="goal">🎯 욕심을 내지 않는 것이 전략입니다. 25~30분 이내에서 꾸준히 유지하세요.</div>
+  </div>
+
+  <div id="video" class="video-section">
+    <h3>슬로우조깅 모범 영상</h3>
+    <a class="video-wrap" href="https://youtu.be/UbhYPR7ccHg" target="_blank">
+      <img src="https://img.youtube.com/vi/UbhYPR7ccHg/hqdefault.jpg" alt="슬로우조깅 모범 영상">
+      <div class="video-play"></div>
+    </a>
+  </div>
+
+  <div class="footer-note">
+    본 자료는 일반적인 활동 가이드이며, 개인 상태에 따라 전략이 달라질 수 있습니다.<br>
+    통증이 심화되면 즉시 활동을 줄이고 전문가와 상담하세요.
+  </div>
+
+</div>
+
+<script>
+  let current = null;
+
+  function showAnswer(n) {
+    // 버튼 상태
+    document.querySelectorAll('.q-btn').forEach((btn, i) => {
+      btn.classList.toggle('active', i + 1 === n);
+    });
+
+    // 이전 답변 숨기기
+    [1, 2, 3].forEach(i => {
+      document.getElementById('answer' + i).classList.remove('show');
+    });
+
+    // 새 답변 보이기
+    document.getElementById('answer' + n).classList.add('show');
+
+    // 영상 보이기
+    document.getElementById('video').classList.add('show');
+
+    // 스크롤
+    setTimeout(() => {
+      document.getElementById('answer' + n).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+
+    current = n;
+  }
+</script>
+
+</body>
+</html>
